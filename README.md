@@ -9,6 +9,10 @@
 
 ---
 
+Live Link : https://shimmering-halva-1f455f.netlify.app/
+
+---
+
 ## 🎯 Problem Statement Alignment — Challenge 4: Smart Stadiums & Tournament Operations
 
 Traditional stadiums face three critical, unresolved operational challenges:
