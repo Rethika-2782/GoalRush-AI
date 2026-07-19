@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoalRush AI — Every Fan Changes the Game.</title>
+<meta name="description" content="GoalRush AI — the world's first Premium AI-Powered Gamified Smart Stadium & Tournament Operations Platform. Complete missions, earn XP and GoalCredits, redeem real stadium perks.">
+<meta property="og:title" content="GoalRush AI — Smart Stadium Platform">
+<meta property="og:description" content="Complete AI-generated missions, earn GoalCredits, and improve stadium operations in real time.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#39FF14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="logged-out">
+<a href="#viewport" class="skip-nav">Skip to main content</a>
+
+<!-- ================= STADIUM BACKGROUND (persistent) ================= -->
+<div class="stadium-bg" aria-hidden="true">
+  <div class="floodlight fl-1"></div>
+  <div class="floodlight fl-2"></div>
+  <div class="floodlight fl-3"></div>
+  <div class="pitch-glow"></div>
+  <div class="fog-layer"></div>
+  <div class="crowd-band"></div>
+  <div class="scan-lines"></div>
+</div>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card glass-panel">
+    <div class="login-brand">
+      <div class="brand-mark"><i class="fa-solid fa-futbol"></i></div>
+      <h2>GoalRush <em>AI</em></h2>
+      <p>Smart Stadium Operations & Fan Portal</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="input-group">
+        <label for="loginEmail">Email Address</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="loginEmail" placeholder="e.g. fan@stadium.com" required>
+        </div>
+        <span class="error-msg" id="loginEmailError" aria-live="polite"></span>
+      </div>
+      <button type="submit" class="btn-primary">
+        <span>Enter Arena</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div class="app-shell">
+
+  <!-- ---------- SIDE NAV ---------- -->
+  <nav class="side-nav" id="sideNav" aria-label="Main Navigation">
+    <div class="brand">
+      <div class="brand-mark"><i class="fa-solid fa-futbol"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">GoalRush<em>AI</em></span>
+        <span class="brand-tag">Every Fan Changes the Game.</span>
+      </div>
+    </div>
+
+    <ul class="nav-list" id="navList">
+      <li data-route="home" class="nav-item active"><i class="fa-solid fa-house-chimney"></i><span>Home</span></li>
+      <li data-route="missions" class="nav-item"><i class="fa-solid fa-bullseye"></i><span>Missions</span></li>
+      <li data-route="map" class="nav-item"><i class="fa-solid fa-map-location-dot"></i><span>Stadium Map</span></li>
+      <li data-route="match" class="nav-item"><i class="fa-solid fa-tv"></i><span>Match Center</span></li>
+      <li data-route="leaderboard" class="nav-item"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></li>
+      <li data-route="store" class="nav-item"><i class="fa-solid fa-store"></i><span>Rewards Store</span></li>
+      <li data-route="profile" class="nav-item"><i class="fa-solid fa-user-astronaut"></i><span>Profile</span></li>
+      <li data-route="tournaments" class="nav-item"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></li>
+      <li data-route="director" class="nav-item"><i class="fa-solid fa-satellite-dish"></i><span>AI Director</span></li>
+      <li data-route="analytics" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></li>
+    </ul>
+
+    <button class="assistant-launcher" id="assistantLauncher" aria-haspopup="dialog" aria-expanded="false" aria-controls="assistantPanel">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      <span>AI Fan Assistant</span>
+    </button>
+  </nav>
+
+  <!-- ---------- TOP BAR ---------- -->
+  <header class="top-bar">
+    <button class="hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sideNav"><i class="fa-solid fa-bars"></i></button>
+    <div class="kickoff-strip">
+      <span class="live-dot"></span> LIVE &nbsp;·&nbsp; ROYAL FC <strong>2</strong> — <strong>1</strong> ATLAS UNITED &nbsp;·&nbsp; 67'
+    </div>
+    <div class="top-stats">
+      <div class="pill xp-pill"><i class="fa-solid fa-bolt"></i><span id="topXp">4,280</span> XP</div>
+      <div class="pill gc-pill"><i class="fa-solid fa-coins"></i><span id="topGc">12,540</span> GC</div>
+      <div class="pill lvl-pill">LV <span id="topLvl">27</span></div>
+      <div class="avatar-chip"><img id="topAvatar" src="https://api.dicebear.com/7.x/bottts-neutral/svg?seed=RushFan27&backgroundColor=0a0a0a" alt="User Avatar"></div>
+    </div>
+  </header>
+
+  <!-- ---------- MAIN VIEWPORT ---------- -->
+  <main class="viewport" id="viewport" aria-label="Main content">
+
+    <!-- ============ HOME ============ -->
+    <section class="view active" id="view-home">
+      <div class="hero glass-panel">
+        <div class="hero-top">
+          <span class="eyebrow"><i class="fa-solid fa-hourglass-half"></i> Next Kickoff In</span>
+          <div class="countdown" id="countdown">--:--:--</div>
+        </div>
+        <h1 class="hero-title">ROYAL FC <span class="vs">vs</span> ATLAS UNITED</h1>
+        <p class="hero-sub">Northgate Arena · Section 114 · Gate D recommended</p>
+        <div class="hero-cta-row">
+          <button class="btn btn-primary" data-route-link="missions"><i class="fa-solid fa-bolt"></i> View Today's Missions</button>
+          <button class="btn btn-ghost" data-route-link="map"><i class="fa-solid fa-location-dot"></i> Navigate Stadium</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass-panel stat-card">
+          <div class="stat-head"><i class="fa-solid fa-bolt icon-xp"></i> Season XP</div>
+          <div class="stat-value" data-countup="4280">0</div>
+          <div class="xp-track"><div class="xp-fill" style="width:63%"></div></div>
+          <div class="stat-foot">Level 27 · 720 XP to Level 28</div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="stat-head"><i class="fa-solid fa-coins icon-gc"></i> GoalCredits</div>
+          <div class="stat-value" data-countup="12540">0</div>
+          <div class="stat-foot up"><i class="fa-solid fa-arrow-trend-up"></i> +860 this match</div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="stat-head"><i class="fa-solid fa-fire icon-streak"></i> Daily Streak</div>
+          <div class="stat-value" data-countup="14">0</div>
+          <div class="stat-foot">days · best 22</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-panel section-panel">
+          <div class="section-head"><h3><i class="fa-solid fa-bullseye"></i> Featured Missions</h3><button class="link-btn" data-route-link="missions">See all <i class="fa-solid fa-arrow-right"></i></button></div>
+          <div id="homeMissions" class="mission-strip"></div>
+        </div>
+        <div class="glass-panel section-panel">
+          <div class="section-head"><h3><i class="fa-solid fa-ranking-star"></i> Leaderboard Preview</h3><button class="link-btn" data-route-link="leaderboard">Full board <i class="fa-solid fa-arrow-right"></i></button></div>
+          <div id="homeLeaderboard" class="mini-leaderboard"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-panel section-panel">
+          <div class="section-head"><h3><i class="fa-solid fa-gift"></i> Today's Rewards</h3><button class="link-btn" data-route-link="store">Store <i class="fa-solid fa-arrow-right"></i></button></div>
+          <div id="homeRewards" class="reward-strip"></div>
+        </div>
+        <div class="glass-panel section-panel">
+          <div class="section-head"><h3><i class="fa-solid fa-trophy"></i> Upcoming Tournaments</h3><button class="link-btn" data-route-link="tournaments">Details <i class="fa-solid fa-arrow-right"></i></button></div>
+          <div id="homeTournaments" class="tournament-strip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MISSIONS ============ -->
+    <section class="view" id="view-missions">
+      <div class="view-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2><i class="fa-solid fa-bullseye"></i> AI Mission Generator</h2>
+          <p>Missions are generated in real time from live crowd, queue and sustainability data.</p>
+        </div>
+        <button class="btn btn-primary" id="btnGenerateMission"><i class="fa-solid fa-sparkles"></i> Generate with AI</button>
+      </div>
+      <div class="filter-row" id="missionFilters" role="group" aria-label="Mission category filters">
+        <button class="chip active" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="eco" aria-pressed="false">Eco</button>
+        <button class="chip" data-filter="crowd" aria-pressed="false">Crowd Flow</button>
+        <button class="chip" data-filter="fan" aria-pressed="false">Fan Engagement</button>
+        <button class="chip" data-filter="sponsor" aria-pressed="false">Sponsor</button>
+      </div>
+      <div class="mission-grid" id="missionGrid"></div>
+    </section>
+
+    <!-- ============ STADIUM MAP ============ -->
+    <section class="view" id="view-map">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-map-location-dot"></i> Live Stadium Map</h2>
+        <p>Real-time heatmaps for crowd density, queues, parking and facilities.</p>
+      </div>
+      <div class="map-layout">
+        <div class="glass-panel map-panel">
+          <svg id="stadiumMap" viewBox="0 0 900 600" class="stadium-svg"></svg>
+        </div>
+        <div class="glass-panel map-legend">
+          <h4>Live Layers</h4>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="heat"><span class="dot heat"></span> Crowd Heatmap</label>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="gates"><span class="dot gates"></span> Gates</label>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="food"><span class="dot food"></span> Food Courts</label>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="parking"><span class="dot parking"></span> Parking</label>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="medical"><span class="dot medical"></span> Medical</label>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="exits"><span class="dot exits"></span> Emergency Exits</label>
+          <label class="legend-toggle"><input type="checkbox" checked data-layer="missions"><span class="dot missions"></span> Mission Zones</label>
+          <div class="divider"></div>
+          <h4>Selected Zone</h4>
+          <div id="zoneInfo" class="zone-info">Tap a marker on the map to inspect live status.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MATCH CENTER ============ -->
+    <section class="view" id="view-match">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-tv"></i> Match Center</h2>
+        <p>Live scoreboard, stats and AI-generated commentary.</p>
+      </div>
+      <div class="glass-panel scoreboard-panel">
+        <div class="scoreboard-row">
+          <div class="team"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=RoyalFC&backgroundColor=39FF14" class="team-crest"><span>Royal FC</span></div>
+          <div class="score"><span id="scoreHome">2</span> <em>:</em> <span id="scoreAway">1</span></div>
+          <div class="team"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=AtlasUnited&backgroundColor=00CFFF" class="team-crest"><span>Atlas United</span></div>
+        </div>
+        <div class="match-clock"><span class="live-dot"></span> <span id="matchMinute">67</span>' — Second Half</div>
+      </div>
+      <div class="grid-2">
+        <div class="glass-panel section-panel">
+          <h3><i class="fa-solid fa-chart-simple"></i> Match Stats</h3>
+          <div id="matchStats" class="stat-bars"></div>
+        </div>
+        <div class="glass-panel section-panel">
+          <h3><i class="fa-solid fa-timeline"></i> Timeline</h3>
+          <div id="matchTimeline" class="timeline"></div>
+        </div>
+      </div>
+      <div class="glass-panel section-panel">
+        <h3><i class="fa-solid fa-robot"></i> AI Match Summary</h3>
+        <p id="aiSummary" class="ai-summary-text"></p>
+        <div class="motm-card" id="motmCard"></div>
+      </div>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section class="view" id="view-leaderboard">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-ranking-star"></i> Leaderboard</h2>
+        <p>Top contributors across the entire stadium network.</p>
+      </div>
+      <div class="filter-row" id="lbFilters" role="group" aria-label="Leaderboard filters">
+        <button class="chip active" data-lb="global" aria-pressed="true">Global XP</button>
+        <button class="chip" data-lb="daily" aria-pressed="false">Daily XP</button>
+        <button class="chip" data-lb="weekly" aria-pressed="false">Weekly XP</button>
+        <button class="chip" data-lb="eco" aria-pressed="false">Top Eco Fans</button>
+        <button class="chip" data-lb="cheer" aria-pressed="false">Top Cheer Fans</button>
+        <button class="chip" data-lb="friends" aria-pressed="false">Friends</button>
+      </div>
+      <div class="glass-panel section-panel">
+        <div id="leaderboardTable" class="leaderboard-table"></div>
+      </div>
+    </section>
+
+    <!-- ============ REWARDS STORE ============ -->
+    <section class="view" id="view-store">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-store"></i> Rewards Store</h2>
+        <p>Redeem GoalCredits for real stadium perks and collectibles.</p>
+      </div>
+      <div class="filter-row" id="storeFilters" role="group" aria-label="Rewards Store filters">
+        <button class="chip active" data-cat="all" aria-pressed="true">All</button>
+        <button class="chip" data-cat="food" aria-pressed="false">Food & Drinks</button>
+        <button class="chip" data-cat="merch" aria-pressed="false">Merchandise</button>
+        <button class="chip" data-cat="seat" aria-pressed="false">Seating</button>
+        <button class="chip" data-cat="vip" aria-pressed="false">VIP</button>
+        <button class="chip" data-cat="digital" aria-pressed="false">Digital</button>
+      </div>
+      <div class="store-grid" id="storeGrid"></div>
+    </section>
+
+    <!-- ============ PROFILE ============ -->
+    <section class="view" id="view-profile">
+      <div class="profile-header glass-panel">
+        <img class="profile-avatar" id="profileAvatar" src="https://api.dicebear.com/7.x/bottts-neutral/svg?seed=RushFan27&backgroundColor=0a0a0a" alt="RushFan_27 Profile Avatar">
+        <div class="profile-id">
+          <h2 id="profileName">RushFan_27 <span class="rank-tag">Diamond III</span></h2>
+          <p id="profileMeta">Member since Aug 2024 · Northgate Arena Season Pass Holder</p>
+          <button id="logoutBtn" class="btn-primary" style="margin-top: 12px; padding: 6px 12px; font-size: 12px; background: rgba(255, 60, 60, 0.12); border: 1px solid rgba(255, 60, 60, 0.3); color: #ff6b6b; border-radius: var(--radius-sm);">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Log Out</span>
+          </button>
+          <div class="xp-ring-row">
+            <div class="xp-ring" id="xpRing">
+              <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"></circle><circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"></circle></svg>
+              <div class="ring-label">LV<br><strong>27</strong></div>
+            </div>
+            <div class="profile-scores">
+              <div class="score-chip"><i class="fa-solid fa-leaf"></i> Eco Score <strong>91</strong></div>
+              <div class="score-chip"><i class="fa-solid fa-shield-halved"></i> Security Score <strong>78</strong></div>
+              <div class="score-chip"><i class="fa-solid fa-handshake"></i> Sportsmanship <strong>96</strong></div>
+              <div class="score-chip"><i class="fa-solid fa-users"></i> Contribution <strong>84</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="glass-panel section-panel">
+          <h3><i class="fa-solid fa-award"></i> Badges</h3>
+          <div id="badgeGrid" class="badge-grid"></div>
+        </div>
+        <div class="glass-panel section-panel">
+          <h3><i class="fa-solid fa-clock-rotate-left"></i> Mission History</h3>
+          <div id="missionHistory" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TOURNAMENTS ============ -->
+    <section class="view" id="view-tournaments">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-trophy"></i> Tournament Management</h2>
+        <p>Fixtures, brackets and league tables with AI fixture optimization.</p>
+      </div>
+      <div class="glass-panel section-panel">
+        <h3><i class="fa-solid fa-sitemap"></i> Knockout Bracket — Continental Cup</h3>
+        <div id="bracket" class="bracket"></div>
+      </div>
+      <div class="glass-panel section-panel">
+        <h3><i class="fa-solid fa-table-list"></i> League Table — Premier Division</h3>
+        <div id="leagueTable" class="league-table"></div>
+      </div>
+    </section>
+
+    <!-- ============ AI DIRECTOR (Admin) ============ -->
+    <section class="view" id="view-director">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-satellite-dish"></i> AI Stadium Director</h2>
+        <p>Operational recommendations generated from live sensor and mission data.</p>
+      </div>
+      <div class="grid-4" id="directorKpis"></div>
+      <div class="glass-panel section-panel">
+        <h3><i class="fa-solid fa-lightbulb"></i> AI Recommendations</h3>
+        <div id="directorRecs" class="rec-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section class="view" id="view-analytics">
+      <div class="view-header">
+        <h2><i class="fa-solid fa-chart-line"></i> Analytics</h2>
+        <p>Stadium-wide performance across engagement and sustainability.</p>
+      </div>
+      <div class="grid-2">
+        <div class="glass-panel section-panel"><h3>GoalCredits Circulation</h3><canvas id="chartGc"></canvas></div>
+        <div class="glass-panel section-panel"><h3>Crowd Flow (24h)</h3><canvas id="chartCrowd"></canvas></div>
+      </div>
+      <div class="grid-2">
+        <div class="glass-panel section-panel"><h3>Mission Completion by Type</h3><canvas id="chartMissions"></canvas></div>
+        <div class="glass-panel section-panel"><h3>CO₂ &amp; Waste Savings</h3><canvas id="chartEco"></canvas></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= AI FAN ASSISTANT ================= -->
+<div class="assistant-panel" id="assistantPanel" role="dialog" aria-labelledby="assistantTitle" aria-hidden="true" inert>
+  <div class="assistant-head">
+    <div id="assistantTitle"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Fan Assistant</div>
+    <button id="assistantClose" aria-label="Close AI Fan Assistant"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="assistant-messages" id="assistantMessages" aria-live="polite"></div>
+  <div class="assistant-suggestions" id="assistantSuggestions" role="group" aria-label="Quick questions"></div>
+  <form class="assistant-input-row" id="assistantForm">
+    <input type="text" id="assistantInput" placeholder="Ask about seats, queues, missions..." autocomplete="off" aria-label="Ask about seats, queues, missions...">
+    <button type="submit" aria-label="Send Message"><i class="fa-solid fa-paper-plane"></i></button>
+  </form>
+</div>
+
+<!-- ================= TOAST / CELEBRATION LAYER ================= -->
+<div class="toast-stack" id="toastStack"></div>
+<canvas id="fxCanvas"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
