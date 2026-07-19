@@ -1,11 +1,11 @@
 /* eslint-disable no-unused-vars */
-/* =========================================================
-   GoalRush AI — Mock Data Layer
-   In production this data is served by the FastAPI/Node
-   backend and generated live by the AI Mission Engine
-   (see README → Architecture). Here it is stubbed so the
-   full interface can be explored offline.
-   ========================================================= */
+/**
+ * @file GoalRush AI — Mock Data Layer
+ * @description In production this data is served by the Node.js Express backend
+ * and generated live by the AI Mission Engine (see README → Architecture).
+ * Here it is stubbed so the full interface can be explored offline.
+ * @module data
+ */
 
 const DATA = {
 

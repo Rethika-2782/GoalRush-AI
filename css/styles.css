@@ -183,6 +183,7 @@ h1,h2,h3,h4{ font-family:var(--font-display); letter-spacing:0.02em; margin:0; }
 }
 .nav-item i{ width:18px; text-align:center; font-size:15px; }
 .nav-item:hover{ background:rgba(255,255,255,0.04); color:var(--white-light); }
+.nav-item:focus-visible{ outline: 2px solid var(--neon-green); outline-offset: -2px; background:rgba(255,255,255,0.06); color:var(--white-light); }
 .nav-item.active{
   color:#04140a; background:linear-gradient(90deg, var(--neon-green), rgba(57,255,20,0.6));
   box-shadow:0 0 18px rgba(57,255,20,0.35);
@@ -693,4 +694,78 @@ h1,h2,h3,h4{ font-family:var(--font-display); letter-spacing:0.02em; margin:0; }
 body.logged-out .app-shell{ display:none !important; }
 body.logged-out .stadium-bg{ filter:blur(6px); }
 body.logged-in #loginScreen{ opacity:0; visibility:hidden; pointer-events:none; }
+
+/* AI Fixture Optimizer Styles */
+.optimized-fixtures-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fixture-opt-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.fixture-opt-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 207, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+}
+.fixture-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fixture-match-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--white-light);
+}
+.fixture-times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-data);
+  font-size: 13px;
+}
+.fixture-time-orig {
+  color: #ff3b5c;
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.fixture-time-opt {
+  color: var(--neon-green);
+  font-weight: 700;
+}
+.fixture-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+.fixture-rest {
+  color: #a7b0bb;
+}
+.fixture-rest strong {
+  color: var(--electric-blue);
+}
+.fixture-rationale {
+  font-size: 13px;
+  color: #9aa3af;
+  line-height: 1.4;
+  padding: 8px 12px;
+  background: rgba(0, 207, 255, 0.05);
+  border-left: 2px solid var(--electric-blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
 

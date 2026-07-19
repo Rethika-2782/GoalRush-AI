@@ -1,3 +1,6 @@
+/**
+ * @jest-environment jsdom
+ */
 'use strict';
 /**
  * GoalRush AI — Logic Module Test Suite
@@ -136,6 +139,10 @@ describe('GoalRush AI — Logic Module Tests', () => {
     test('rejects empty title', () => {
       expect(Logic.isValidMission({ ...base, title: '   ' })).toBe(false);
       expect(Logic.isValidMission({ ...base, title: '' })).toBe(false);
+    });
+    test('rejects non-numeric timeLeft', () => {
+      expect(Logic.isValidMission({ ...base, timeLeft: '3600' })).toBe(false);
+      expect(Logic.isValidMission({ ...base, timeLeft: null })).toBe(false);
     });
   });
 

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoalRush AI — Every Fan Changes the Game.</title>
-<meta name="description" content="GoalRush AI — the world's first Premium AI-Powered Gamified Smart Stadium & Tournament Operations Platform. Complete missions, earn XP and GoalCredits, redeem real stadium perks.">
+<meta name="description" content="GoalRush AI is a premium AI-powered smart stadium platform that combines fan engagement, crowd-flow optimization, sustainability missions, and tournament operations in one experience.">
 <meta property="og:title" content="GoalRush AI — Smart Stadium Platform">
-<meta property="og:description" content="Complete AI-generated missions, earn GoalCredits, and improve stadium operations in real time.">
+<meta property="og:description" content="Complete AI-generated missions, earn GoalCredits, and help optimize crowd flow, sustainability, and fan experience in real time.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#39FF14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,7 @@
         <label for="loginEmail">Email Address</label>
         <div class="input-wrapper">
           <i class="fa-solid fa-envelope"></i>
-          <input type="email" id="loginEmail" placeholder="e.g. fan@stadium.com" required>
+          <input type="email" id="loginEmail" placeholder="e.g. fan@stadium.com" required aria-describedby="loginEmailError">
         </div>
         <span class="error-msg" id="loginEmailError" aria-live="polite"></span>
       </div>
@@ -67,16 +67,16 @@
     </div>
 
     <ul class="nav-list" id="navList">
-      <li data-route="home" class="nav-item active"><i class="fa-solid fa-house-chimney"></i><span>Home</span></li>
-      <li data-route="missions" class="nav-item"><i class="fa-solid fa-bullseye"></i><span>Missions</span></li>
-      <li data-route="map" class="nav-item"><i class="fa-solid fa-map-location-dot"></i><span>Stadium Map</span></li>
-      <li data-route="match" class="nav-item"><i class="fa-solid fa-tv"></i><span>Match Center</span></li>
-      <li data-route="leaderboard" class="nav-item"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></li>
-      <li data-route="store" class="nav-item"><i class="fa-solid fa-store"></i><span>Rewards Store</span></li>
-      <li data-route="profile" class="nav-item"><i class="fa-solid fa-user-astronaut"></i><span>Profile</span></li>
-      <li data-route="tournaments" class="nav-item"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></li>
-      <li data-route="director" class="nav-item"><i class="fa-solid fa-satellite-dish"></i><span>AI Director</span></li>
-      <li data-route="analytics" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></li>
+      <li data-route="home" class="nav-item active" tabindex="0" role="link" aria-current="page"><i class="fa-solid fa-house-chimney"></i><span>Home</span></li>
+      <li data-route="missions" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-bullseye"></i><span>Missions</span></li>
+      <li data-route="map" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-map-location-dot"></i><span>Stadium Map</span></li>
+      <li data-route="match" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-tv"></i><span>Match Center</span></li>
+      <li data-route="leaderboard" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></li>
+      <li data-route="store" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-store"></i><span>Rewards Store</span></li>
+      <li data-route="profile" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-user-astronaut"></i><span>Profile</span></li>
+      <li data-route="tournaments" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></li>
+      <li data-route="director" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-satellite-dish"></i><span>AI Director</span></li>
+      <li data-route="analytics" class="nav-item" tabindex="0" role="link"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></li>
     </ul>
 
     <button class="assistant-launcher" id="assistantLauncher" aria-haspopup="dialog" aria-expanded="false" aria-controls="assistantPanel">
@@ -110,7 +110,7 @@
           <div class="countdown" id="countdown">--:--:--</div>
         </div>
         <h1 class="hero-title">ROYAL FC <span class="vs">vs</span> ATLAS UNITED</h1>
-        <p class="hero-sub">Northgate Arena · Section 114 · Gate D recommended</p>
+        <p class="hero-sub">Northgate Arena · Section 114 · Gate D recommended for the fastest entry</p>
         <div class="hero-cta-row">
           <button class="btn btn-primary" data-route-link="missions"><i class="fa-solid fa-bolt"></i> View Today's Missions</button>
           <button class="btn btn-ghost" data-route-link="map"><i class="fa-solid fa-location-dot"></i> Navigate Stadium</button>
@@ -212,9 +212,9 @@
       </div>
       <div class="glass-panel scoreboard-panel">
         <div class="scoreboard-row">
-          <div class="team"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=RoyalFC&backgroundColor=39FF14" class="team-crest"><span>Royal FC</span></div>
+          <div class="team"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=RoyalFC&backgroundColor=39FF14" class="team-crest" alt="Royal FC crest"><span>Royal FC</span></div>
           <div class="score"><span id="scoreHome">2</span> <em>:</em> <span id="scoreAway">1</span></div>
-          <div class="team"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=AtlasUnited&backgroundColor=00CFFF" class="team-crest"><span>Atlas United</span></div>
+          <div class="team"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=AtlasUnited&backgroundColor=00CFFF" class="team-crest" alt="Atlas United crest"><span>Atlas United</span></div>
         </div>
         <div class="match-clock"><span class="live-dot"></span> <span id="matchMinute">67</span>' — Second Half</div>
       </div>
@@ -321,6 +321,19 @@
       <div class="glass-panel section-panel">
         <h3><i class="fa-solid fa-table-list"></i> League Table — Premier Division</h3>
         <div id="leagueTable" class="league-table"></div>
+      </div>
+      <div class="glass-panel section-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+          <h3><i class="fa-solid fa-calendar-days"></i> AI Fixture Optimizer</h3>
+          <button class="btn btn-primary" id="btnOptimizeFixtures"><i class="fa-solid fa-sparkles"></i> Optimize Fixtures</button>
+        </div>
+        <p style="color: #9aa3af; margin-bottom: 16px; font-size: 14px;">Optimizes match timings to avoid conflicts with city events, balance crowd flows, and maximize fan recovery time.</p>
+        <div id="optimizedFixtures" class="optimized-fixtures-list">
+          <div class="rec-info" style="color: #9aa3af; font-style: italic; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-circle-info" style="color: var(--electric-blue);"></i>
+            <span>Click "Optimize Fixtures" to generate an optimized tournament schedule.</span>
+          </div>
+        </div>
       </div>
     </section>
 

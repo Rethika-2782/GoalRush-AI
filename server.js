@@ -8,6 +8,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
@@ -18,6 +19,15 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.disable('x-powered-by');
+
+/* =========================================================
+   PERFORMANCE MIDDLEWARE
+   ========================================================= */
+
+// Gzip compression — reduces HTTP payload sizes by 60-80%
+app.use(compression());
 
 /* =========================================================
    SECURITY MIDDLEWARE
@@ -53,6 +63,14 @@ app.use(
 // CORS — allow all origins (restrict to your domain in production)
 app.use(cors());
 
+// Prevent hidden files and sensitive paths from being exposed
+app.use((req, res, next) => {
+  if (req.path.startsWith('/.') || req.path.includes('/.')) {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+  next();
+});
+
 // Limit request body size to 10 KB to prevent payload attacks
 app.use(express.json({ limit: '10kb' }));
 
@@ -66,21 +84,23 @@ const globalLimiter = rateLimit({
 });
 app.use('/api', globalLimiter);
 
-// Stricter AI endpoint rate limit: 20 calls per IP per 15 minutes
+// Stricter AI endpoint rate limit: 50 calls per IP per 15 minutes
 const aiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 50,
   message: { error: 'AI request limit exceeded. Please wait a moment.' },
 });
 
-// Serve static frontend files (checking /dist folder first, falling back to root)
+// Serve static frontend files with Cache-Control headers for efficiency
+// Checks /dist folder first (production build), falls back to root (dev mode)
 const distExists = fs.existsSync(path.join(__dirname, 'dist'));
+const staticOpts = { maxAge: '1d', etag: true, dotfiles: 'ignore', index: false }; // 24-hour browser cache for static assets
 if (distExists) {
   console.log('[GoalRush AI] Production build detected. Serving from /dist folder.');
-  app.use(express.static(path.join(__dirname, 'dist')));
+  app.use(express.static(path.join(__dirname, 'dist'), staticOpts));
 } else {
   console.log('[GoalRush AI] Development mode. Serving from project root.');
-  app.use(express.static(__dirname));
+  app.use(express.static(__dirname, staticOpts));
 }
 
 /* =========================================================
@@ -93,13 +113,45 @@ if (process.env.GEMINI_API_KEY) {
   try {
     const { GoogleGenerativeAI } = require('@google/generative-ai');
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    model = genAI.getGenerativeModel({
+      model: 'gemini-1.5-flash',
+      systemInstruction: 'You are the AI Stadium Director and Operations Assistant for GoalRush AI at Northgate Arena. Generate responses strictly formatted in JSON, or short, friendly fan assistance messages, in accordance with the requested schema configurations.'
+    });
     console.log('[GoalRush AI] Gemini API initialized successfully.');
   } catch (err) {
     console.error('[GoalRush AI] Failed to initialize Gemini API:', err.message);
   }
 } else {
   console.log('[GoalRush AI] GEMINI_API_KEY not set — running with fallback AI handlers.');
+}
+
+/**
+ * In-memory response cache for Gemini API calls.
+ * Prevents duplicate API calls for identical prompts within a 5-minute TTL.
+ * @type {Map<string, {value: any, expiresAt: number}>}
+ */
+const aiCache = new Map();
+const AI_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+/**
+ * Retrieves a cached Gemini response if it exists and has not expired.
+ * @param {string} key - Cache key (typically the prompt or request signature).
+ * @returns {any|null} Cached value, or null if expired/missing.
+ */
+function getCached(key) {
+  const entry = aiCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) { aiCache.delete(key); return null; }
+  return entry.value;
+}
+
+/**
+ * Stores a value in the AI response cache.
+ * @param {string} key - Cache key.
+ * @param {any} value - Value to cache.
+ */
+function setCache(key, value) {
+  aiCache.set(key, { value, expiresAt: Date.now() + AI_CACHE_TTL_MS });
 }
 
 /**
@@ -228,8 +280,13 @@ Answer in 1-2 friendly, stadium-specific sentences.`;
 /**
  * GET /api/director-recommendations
  * Returns AI-generated stadium operations recommendations.
+ * Responses are cached for 5 minutes to avoid duplicate Gemini calls.
  */
 app.get('/api/director-recommendations', async (req, res) => {
+  const CACHE_KEY = 'director-recommendations';
+  const cached = getCached(CACHE_KEY);
+  if (cached) return res.json(cached);
+
   if (model) {
     try {
       const prompt = `You are an AI sports stadium operations manager. Given these sensor readings:
@@ -242,25 +299,32 @@ Return ONLY valid JSON, no markdown.`;
       const result = await model.generateContent(prompt);
       const recs = cleanJsonResponse(result.response.text());
       if (!Array.isArray(recs) || recs.length === 0) throw new Error('Invalid recommendations array');
+      setCache(CACHE_KEY, recs);
       return res.json(recs);
     } catch (err) {
       console.error('[director] Gemini error, using fallback:', err.message);
     }
   }
-  res.json([
+  const fallback = [
     { icon: 'fa-door-open',    text: '[Fallback] Open Gate C — reduces Gate A congestion by ~31%.',            impact: '+31% flow',         tone: 'good' },
     { icon: 'fa-user-shield',  text: '[Fallback] Deploy 4 security staff to Concourse B before half-time.',    impact: 'Risk ↓ 18%',        tone: 'warn' },
     { icon: 'fa-broom',        text: '[Fallback] Increase cleaning at Food Court A — bins at 88% capacity.',   impact: 'Overflow ↓ 40%',    tone: 'warn' },
     { icon: 'fa-utensils',     text: '[Fallback] Open reserve counter #7 to absorb half-time demand spike.',   impact: 'Wait ↓ 5 min',      tone: 'good' },
     { icon: 'fa-car',          text: '[Fallback] Redirect Zone A traffic to Zone B parking.',                   impact: 'Occupancy balanced', tone: 'good' },
-  ]);
+  ];
+  res.json(fallback);
 });
 
 /**
  * GET /api/match-summary
  * Returns an AI-generated tactical match summary and MOTM prediction.
+ * Responses are cached for 5 minutes to avoid duplicate Gemini calls.
  */
 app.get('/api/match-summary', async (req, res) => {
+  const CACHE_KEY = 'match-summary';
+  const cached = getCached(CACHE_KEY);
+  if (cached) return res.json(cached);
+
   if (model) {
     try {
       const prompt = `Generate a concise tactical match summary for:
@@ -273,6 +337,7 @@ Return ONLY valid JSON (no markdown):
       const result = await model.generateContent(prompt);
       const data = cleanJsonResponse(result.response.text());
       if (!data.summary || !data.motm) throw new Error('Invalid match summary schema');
+      setCache(CACHE_KEY, data);
       return res.json(data);
     } catch (err) {
       console.error('[match-summary] Gemini error, using fallback:', err.message);
@@ -284,9 +349,67 @@ Return ONLY valid JSON (no markdown):
   });
 });
 
+/**
+ * GET /api/optimize-fixtures
+ * Returns AI-optimized tournament fixtures.
+ * Responses are cached for 5 minutes to avoid duplicate Gemini calls.
+ */
+app.get('/api/optimize-fixtures', async (req, res) => {
+  const CACHE_KEY = 'optimize-fixtures';
+  const cached = getCached(CACHE_KEY);
+  if (cached) return res.json(cached);
+
+  if (model) {
+    try {
+      const prompt = `You are the AI Tournament Operations Assistant for a football league.
+Generate an optimized fixture list for the upcoming 4 quarterfinals.
+The goals are:
+- Space out high-attendance matches to prevent neighborhood parking congestion.
+- Avoid timing conflicts with other major city events.
+- Balance rest days for competing teams.
+Teams:
+1. Royal FC vs Desert Hawks (High attendance expected)
+2. Atlas United vs Iron Bulls (Medium attendance)
+3. Coastal Kings vs Northgate FC (Low attendance)
+4. Sunrise SC vs Vega Rovers (Medium attendance)
+City Events conflict: City Marathon on Sat morning (closes roads near stadium).
+Generate exactly 4 optimized fixtures as a JSON array where each item has:
+- match: "Home vs Away"
+- originalTime: "Original scheduled time"
+- optimizedTime: "Optimized scheduled time (recommend Sat evening or Sun)"
+- restDays: "Rest days for home/away teams, e.g. 5 days / 6 days"
+- rationale: "1-sentence AI optimization reason (e.g. shifts match to Sunday afternoon to avoid the Saturday morning city marathon road closures)"
+Return ONLY valid JSON (no markdown, no extra text).`;
+      const result = await model.generateContent(prompt);
+      const fixtures = cleanJsonResponse(result.response.text());
+      if (!Array.isArray(fixtures) || fixtures.length === 0) throw new Error('Invalid fixtures array');
+      setCache(CACHE_KEY, fixtures);
+      return res.json(fixtures);
+    } catch (err) {
+      console.error('[optimize-fixtures] Gemini error, using fallback:', err.message);
+    }
+  }
+  const fallback = [
+    { match: 'Royal FC vs Desert Hawks', originalTime: 'Sat 14:00', optimizedTime: 'Sat 19:30', restDays: '6 days / 5 days', rationale: '[Fallback] Rescheduled to Saturday evening to allow road closures from the morning Marathon to clear.' },
+    { match: 'Atlas United vs Iron Bulls', originalTime: 'Sat 17:00', optimizedTime: 'Sun 14:00', restDays: '5 days / 5 days', rationale: '[Fallback] Moved to Sunday afternoon to balance public transit load and avoid back-to-back stadium crowds.' },
+    { match: 'Sunrise SC vs Vega Rovers', originalTime: 'Sun 15:00', optimizedTime: 'Sun 17:30', restDays: '5 days / 6 days', rationale: '[Fallback] Slotted for Sunday evening to maximize broadcast viewership window without conflicting with local transit peak.' },
+    { match: 'Coastal Kings vs Northgate FC', originalTime: 'Sun 18:00', optimizedTime: 'Mon 19:45', restDays: '6 days / 5 days', rationale: '[Fallback] Assigned to Monday Night Football to provide maximum recovery time for Northgate FC after their travel leg.' },
+  ];
+  res.json(fallback);
+});
+
 /* =========================================================
-   404 + SPA FALLBACK
+   HEALTH + 404 + SPA FALLBACK
    ========================================================= */
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'goalrush-ai',
+    aiEnabled: Boolean(model),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('*', (_req, res) => {
   const targetDir = fs.existsSync(path.join(__dirname, 'dist')) ? 'dist' : '';
   res.sendFile(path.join(__dirname, targetDir, 'index.html'));
@@ -295,9 +418,20 @@ app.get('*', (_req, res) => {
 // Global error handler — never leak stack traces to clients
 app.use((err, _req, res, _next) => {
   console.error('[GoalRush AI] Unhandled error:', err.message);
-  res.status(500).json({ error: 'Internal server error.' });
+  const status = err.status || err.statusCode || 500;
+  const errorMsg = status === 500 ? 'Internal server error.' : err.message;
+  res.status(status).json({ error: errorMsg });
 });
 
-app.listen(PORT, () => {
-  console.log(`[GoalRush AI] Server running → http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`[GoalRush AI] Server running → http://localhost:${PORT}`);
+  });
+}
+
+app.clearCacheForTesting = () => {
+  aiCache.clear();
+};
+
+module.exports = app;
+

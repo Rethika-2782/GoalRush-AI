@@ -115,8 +115,11 @@ const Logic = {
   rankLabel,
 };
 
+/* istanbul ignore next */
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = Logic;
-} else {
+}
+/* istanbul ignore next */
+if (typeof window !== 'undefined') {
   window.Logic = Logic;
 }

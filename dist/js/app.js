@@ -1,14 +1,16 @@
-/* =========================================================
-   GoalRush AI — Application Logic
-   ========================================================= */
-
 /* ---------- Utilities ---------- */
+
 const $ = (sel, ctx=document) => ctx.querySelector(sel);
+
+
 const $$ = (sel, ctx=document) => [...ctx.querySelectorAll(sel)];
+
+
 const escapeHtml = str => {
   if (typeof str !== 'string') return str;
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 };
+
 
 function toast(icon, text){
   const el = document.createElement('div');
@@ -18,12 +20,25 @@ function toast(icon, text){
   setTimeout(()=> el.remove(), 3200);
 }
 
+/* ---------- Client-side API Cache ---------- */
+const CLIENT_CACHE_DURATION = 30000; // 30 seconds cache
+let cacheMatchSummary = null;
+let cacheMatchSummaryTime = 0;
+let cacheDirector = null;
+let cacheDirectorTime = 0;
+let cacheOptimizeFixtures = null;
+let cacheOptimizeFixturesTime = 0;
+
 /* ---------- Particle celebration ---------- */
 const fxCanvas = document.getElementById('fxCanvas');
 const fxCtx = fxCanvas.getContext('2d');
+
 function resizeFx(){ fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
 resizeFx(); addEventListener('resize', resizeFx);
 let particles = [];
+let isFxRunning = false;
+
+
 function burst(x,y,colors){
   for(let i=0;i<36;i++){
     particles.push({
@@ -36,8 +51,19 @@ function burst(x,y,colors){
       size:2+Math.random()*3
     });
   }
+  if (!isFxRunning) {
+    isFxRunning = true;
+    requestAnimationFrame(tickFx);
+  }
 }
+
+
 function tickFx(){
+  if (particles.length === 0) {
+    isFxRunning = false;
+    fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+    return;
+  }
   fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
   particles.forEach(p=>{
     p.vy += p.g; p.x += p.vx; p.y += p.vy; p.life--;
@@ -49,20 +75,25 @@ function tickFx(){
   fxCtx.globalAlpha = 1;
   requestAnimationFrame(tickFx);
 }
-tickFx();
+
 const CELEBRATION_COLORS = ['#39FF14','#00CFFF','#FFD700','#ffffff'];
 
 /* ---------- Count-up animation ---------- */
+
 function animateCountUps(){
   $$('[data-countup]').forEach(el=>{
     const target = parseInt(el.dataset.countup,10);
     let cur = 0;
     const step = Math.max(1, Math.round(target/50));
+    if (el.dataset.intervalId) {
+      clearInterval(parseInt(el.dataset.intervalId, 10));
+    }
     const iv = setInterval(()=>{
       cur += step;
-      if(cur>=target){ cur = target; clearInterval(iv); }
+      if(cur>=target){ cur = target; clearInterval(iv); el.removeAttribute('data-interval-id'); }
       el.textContent = Logic.fmt(cur);
     }, 16);
+    el.dataset.intervalId = iv;
   });
 }
 
@@ -70,11 +101,20 @@ function animateCountUps(){
 const routes = ['home','missions','map','match','leaderboard','store','profile','tournaments','director','analytics'];
 let chartsInited = false;
 
+
 function goTo(route){
   if(!routes.includes(route)) return;
   $$('.view').forEach(v=>v.classList.remove('active'));
   $(`#view-${route}`).classList.add('active');
-  $$('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.route===route));
+  $$('.nav-item').forEach(n=>{
+    const isActive = n.dataset.route===route;
+    n.classList.toggle('active', isActive);
+    if(isActive) {
+      n.setAttribute('aria-current', 'page');
+    } else {
+      n.removeAttribute('aria-current');
+    }
+  });
   document.getElementById('viewport').scrollTo({top:0,behavior:'smooth'});
   window.scrollTo({top:0,behavior:'smooth'});
 
@@ -88,6 +128,12 @@ function goTo(route){
 
 $$('.nav-item').forEach(item=>{
   item.addEventListener('click', ()=> goTo(item.dataset.route));
+  item.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      goTo(item.dataset.route);
+    }
+  });
 });
 $$('[data-route-link]').forEach(btn=>{
   btn.addEventListener('click', ()=> goTo(btn.dataset.routeLink));
@@ -321,11 +367,21 @@ function renderTimeline(){
 async function renderAiSummary(){
   const summaryText = $('#aiSummary');
   const motmCard = $('#motmCard');
+  if (cacheMatchSummary && (Date.now() - cacheMatchSummaryTime < CLIENT_CACHE_DURATION)) {
+    summaryText.textContent = cacheMatchSummary.summary;
+    motmCard.innerHTML = `
+      <img src="https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${escapeHtml(cacheMatchSummary.motm.seed)}&backgroundColor=39FF14" style="width:50px;height:50px;border-radius:12px;" alt="Player Avatar">
+      <div><div style="font-weight:700;font-size:14px;">Predicted Player of the Match</div><div style="font-size:12px;color:#9aa3af;">${escapeHtml(cacheMatchSummary.motm.name)} — ${escapeHtml(cacheMatchSummary.motm.stats)}</div></div>`;
+    return;
+  }
   
   try {
     const res = await fetch('/api/match-summary');
     if (!res.ok) throw new Error('API failed');
     const data = await res.json();
+    cacheMatchSummary = data;
+    cacheMatchSummaryTime = Date.now();
+    
     summaryText.textContent = data.summary;
     motmCard.innerHTML = `
       <img src="https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${escapeHtml(data.motm.seed)}&backgroundColor=39FF14" style="width:50px;height:50px;border-radius:12px;" alt="Player Avatar">
@@ -473,6 +529,68 @@ function renderLeagueTable(){
     </table>`;
 }
 
+function renderOptimizedFixturesList(fixtures) {
+  const container = $('#optimizedFixtures');
+  if (!container) return;
+  container.innerHTML = fixtures.map(f => `
+    <div class="fixture-opt-card">
+      <div class="fixture-header">
+        <span class="fixture-match-name">${escapeHtml(f.match)}</span>
+        <div class="fixture-times">
+          <span class="fixture-time-orig">${escapeHtml(f.originalTime)}</span>
+          <i class="fa-solid fa-arrow-right-long" style="color: var(--neon-green);"></i>
+          <span class="fixture-time-opt">${escapeHtml(f.optimizedTime)}</span>
+        </div>
+      </div>
+      <div class="fixture-details">
+        <div class="fixture-rest">Rest: <strong>${escapeHtml(f.restDays)}</strong></div>
+      </div>
+      <div class="fixture-rationale">
+        <i class="fa-solid fa-sparkles" style="color: var(--neon-green); margin-right: 6px;"></i>
+        <span>${escapeHtml(f.rationale)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function handleOptimizeFixtures() {
+  const btn = $('#btnOptimizeFixtures');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Optimizing...`;
+
+  if (cacheOptimizeFixtures && (Date.now() - cacheOptimizeFixturesTime < CLIENT_CACHE_DURATION)) {
+    renderOptimizedFixturesList(cacheOptimizeFixtures);
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fa-solid fa-sparkles"></i> Optimize Fixtures`;
+    toast('fa-sparkles', 'Loaded optimized fixtures from cache.');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/optimize-fixtures');
+    if (!res.ok) throw new Error('API failed');
+    const fixtures = await res.json();
+    cacheOptimizeFixtures = fixtures;
+    cacheOptimizeFixturesTime = Date.now();
+    renderOptimizedFixturesList(fixtures);
+    toast('fa-sparkles', 'AI Tournament Fixtures Optimized!');
+  } catch (err) {
+    console.error('Failed to optimize fixtures, using local fallback:', err);
+    const fallbacks = [
+      { match: 'Royal FC vs Desert Hawks', originalTime: 'Sat 14:00', optimizedTime: 'Sat 19:30', restDays: '6 days / 5 days', rationale: '[Local Fallback] Rescheduled to Saturday evening to allow road closures from the morning Marathon to clear.' },
+      { match: 'Atlas United vs Iron Bulls', originalTime: 'Sat 17:00', optimizedTime: 'Sun 14:00', restDays: '5 days / 5 days', rationale: '[Local Fallback] Moved to Sunday afternoon to balance public transit load and avoid back-to-back stadium crowds.' },
+      { match: 'Sunrise SC vs Vega Rovers', originalTime: 'Sun 15:00', optimizedTime: 'Sun 17:30', restDays: '5 days / 6 days', rationale: '[Local Fallback] Slotted for Sunday evening to maximize broadcast viewership window without conflicting with local transit peak.' },
+      { match: 'Coastal Kings vs Northgate FC', originalTime: 'Sun 18:00', optimizedTime: 'Mon 19:45', restDays: '6 days / 5 days', rationale: '[Local Fallback] Assigned to Monday Night Football to provide maximum recovery time for Northgate FC after their travel leg.' }
+    ];
+    renderOptimizedFixturesList(fallbacks);
+    toast('fa-sparkles', 'Fixtures optimized with local rule engine.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fa-solid fa-sparkles"></i> Optimize Fixtures`;
+  }
+}
+
 /* =========================================================
    AI DIRECTOR
    ========================================================= */
@@ -487,11 +605,23 @@ async function renderDirector(){
       <div class="kpi-label">${escapeHtml(k.label)}</div>
       <div class="kpi-trend ${escapeHtml(k.tone)}">${escapeHtml(k.trend)}</div>
     </div>`).join('');
+  if (cacheDirector && (Date.now() - cacheDirectorTime < CLIENT_CACHE_DURATION)) {
+    recsContainer.innerHTML = cacheDirector.map(r=>`
+      <div class="rec-row ${escapeHtml(r.tone)}">
+        <i class="fa-solid ${escapeHtml(r.icon)}"></i>
+        <div class="rec-text">${escapeHtml(r.text)}</div>
+        <div class="rec-impact">${escapeHtml(r.impact)}</div>
+      </div>`).join('');
+    return;
+  }
 
   try {
     const res = await fetch('/api/director-recommendations');
     if (!res.ok) throw new Error('API failed');
     const recs = await res.json();
+    cacheDirector = recs;
+    cacheDirectorTime = Date.now();
+
     recsContainer.innerHTML = recs.map(r=>`
       <div class="rec-row ${escapeHtml(r.tone)}">
         <i class="fa-solid ${escapeHtml(r.icon)}"></i>
@@ -707,6 +837,9 @@ $('#loginForm').addEventListener('submit', e => {
 });
 $('#logoutBtn').addEventListener('click', () => {
   handleLogout();
+});
+$('#btnOptimizeFixtures')?.addEventListener('click', () => {
+  handleOptimizeFixtures();
 });
 
 /* =========================================================

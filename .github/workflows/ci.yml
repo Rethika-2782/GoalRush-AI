@@ -1,4 +1,4 @@
-name: CI
+name: CI — GoalRush AI
 
 on:
   push:
@@ -7,19 +7,46 @@ on:
     branches: [ main, master ]
 
 jobs:
-  build-and-test:
+  quality:
+    name: Lint, Test & Build
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
 
     steps:
     - uses: actions/checkout@v4
-    - name: Use Node.js
+
+    - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v4
       with:
-        node-version: 18.x
+        node-version: ${{ matrix.node-version }}
         cache: 'npm'
+
     - name: Install dependencies
       run: npm ci || npm install
-    - name: Run lint
+
+    - name: Run ESLint (0 errors target)
       run: npm run lint
-    - name: Run tests
-      run: npm test
+
+    - name: Run unit tests with coverage
+      run: npm run test:unit
+
+    - name: Start server for integration tests
+      run: node server.js &
+      env:
+        PORT: 3000
+        GEMINI_API_KEY: ''
+
+    - name: Wait for server to be ready
+      run: npx wait-on http://localhost:3000 --timeout 10000
+
+    - name: Run integration tests
+      run: npm run test:integration
+
+    - name: Build production bundle
+      run: npm run build
+
+    - name: Verify dist folder exists
+      run: test -d dist && echo "✅ dist/ built successfully"
