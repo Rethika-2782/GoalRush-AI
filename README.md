@@ -13,6 +13,42 @@ Live Link : https://shimmering-halva-1f455f.netlify.app/
 
 ---
 
+Experience  : 
+
+    🏟️ GoalRush AI | Smart Stadium Experience Platform
+
+As part of Virtual PromptWars – Challenge 4 by Hack2Skill, my project GoalRush AI is currently ranked 414 out of 43,178 participants, placing it in the top 1%.
+
+• Attempt 1 : 48.06 / 100
+• Attempt 2 : 88.95 / 100
+• Attempt 3 : 93.92 / 100
+
+GoalRush AI is designed to enhance the stadium experience by integrating AI-driven insights with real-time fan engagement. The platform enables smarter crowd management, reduces waiting times, and introduces interactive elements that actively involve fans during live events.
+
+Key Features
+ • AI-based gate recommendations to optimize crowd flow
+ • Intelligent food court suggestions to minimize queues
+ • Gamified sustainability and engagement missions
+ • Real-time match interaction through prediction activities
+ • AI-powered assistant for on-demand support
+Projected Impact
+ • Up to 30% improvement in crowd distribution
+ • Approximately 25% reduction in waiting times
+ • Increased overall fan engagement
+
+Developed as a hackathon-ready UI/UX prototype within 24 hours using React and Tailwind CSS.
+
+🌐 Live Demo 
+
+Attempt 1 : https://lnkd.in/g-uA4g7Z
+
+Attempt 2 : https://lnkd.in/gKSXacRr
+
+Attempt 3 : https://lnkd.in/gJvdcUXg
+
+
+Currently in the top 1%, and continuously working towards further improvement and refinement.
+
 ## 🎯 Problem Statement Alignment — Challenge 4: Smart Stadiums & Tournament Operations
 
 Traditional stadiums face three critical, unresolved operational challenges:

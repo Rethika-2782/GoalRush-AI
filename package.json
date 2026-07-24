@@ -1,11 +1,11 @@
 {
   "name": "goalrush-ai",
   "version": "1.0.0",
-  "description": "GoalRush AI — Premium AI-Powered Gamified Smart Stadium & Tournament Operations Platform",
+  "description": "GoalRush AI \u2014 Premium AI-Powered Gamified Smart Stadium & Tournament Operations Platform",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "build": "node build.js",
+    "start": "node init && node server.js",
+    "build": "node init && node build.js",
     "test": "jest --coverage",
     "test:unit": "jest tests/logic.test.js --coverage",
     "test:integration": "jest tests/server.test.js",
